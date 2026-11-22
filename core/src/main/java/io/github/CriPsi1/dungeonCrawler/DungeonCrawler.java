@@ -3,6 +3,7 @@ package io.github.CriPsi1.dungeonCrawler;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Input;
 import io.github.CriPsi1.dungeonCrawler.combatmanager.CombatManager;
+import io.github.CriPsi1.dungeonCrawler.enemy.ai.BasicEnemyAI;
 import io.github.CriPsi1.dungeonCrawler.entity.Entity;
 import io.github.CriPsi1.dungeonCrawler.player.Player;
 import io.github.CriPsi1.dungeonCrawler.world.GameMap;
@@ -24,6 +25,7 @@ public class DungeonCrawler extends ApplicationAdapter {
     private GameState gameState = GameState.EXPLORATION;
     private Enemy enemy;
     private CombatManager combatManager;
+    private BasicEnemyAI basicEnemyAI;
 
     int[][] matrix = new int[5][8];
     int tileSize = 48;
@@ -35,6 +37,7 @@ public class DungeonCrawler extends ApplicationAdapter {
         gameMap = new GameMap(matrix, tileSize);
         enemy = new Enemy(96,48,32, 12, 6, 3, 12, 6);
         combatManager = new CombatManager();
+        basicEnemyAI = new BasicEnemyAI();
     }
 
     @Override
@@ -69,7 +72,7 @@ public class DungeonCrawler extends ApplicationAdapter {
             // player attack enemy
             if (Gdx.input.isKeyJustPressed(Input.Keys.F) && combatManager.getCurrentParticipant() == player)
             {
-                if (combatManager.entityAttack(player, enemy))
+                if (combatManager.entityAttack(player, enemy, gameMap))
                 {System.out.println("Enemy hp: " + enemy.getCurrentHp());}
 
             }
@@ -84,7 +87,8 @@ public class DungeonCrawler extends ApplicationAdapter {
             // start player turn
             if (combatManager.getCurrentParticipant() == enemy && !combatManager.isCombatOver())
             {
-                combatManager.entityAttack(enemy, player);
+                basicEnemyAI.tryMoveTowards(enemy, player, gameMap, combatManager);
+                combatManager.entityAttack(enemy, player, gameMap);
                 if (!combatManager.isCombatOver())
                 {
                     combatManager.nextTurn();
@@ -136,6 +140,26 @@ public class DungeonCrawler extends ApplicationAdapter {
         shapeRenderer.setColor(0f,0f,1f,1f);
         shapeRenderer.rect(enemy.getX(), enemy.getY(), enemy.getSize(), enemy.getSize());}
         shapeRenderer.end();
+
+        if (gameState == GameState.COMBAT)
+        {
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+            for (int i = 0; i < gameMap.getRows(); i++)
+            {
+                for (int j = 0; j < gameMap.getColumns(); j++)
+                {
+                    int temp = gameMap.getTile(i,j);
+                    if (temp == 0)
+                    {
+                        shapeRenderer.setColor(0.73f,0.73f,0.73f,1);
+                        float x = j * gameMap.getTileSize();
+                        float y = i * gameMap.getTileSize();
+                        shapeRenderer.rect(x,y,gameMap.getTileSize(), gameMap.getTileSize());
+                    }
+                }
+            }
+            shapeRenderer.end();
+        }
     }
 
     @Override

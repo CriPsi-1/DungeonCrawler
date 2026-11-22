@@ -1,6 +1,5 @@
 package io.github.CriPsi1.dungeonCrawler.combatmanager;
 
-import io.github.CriPsi1.dungeonCrawler.GameState;
 import io.github.CriPsi1.dungeonCrawler.enemy.Enemy;
 import io.github.CriPsi1.dungeonCrawler.entity.Entity;
 import io.github.CriPsi1.dungeonCrawler.player.Player;
@@ -42,10 +41,12 @@ public class CombatManager {
     }
 
     // attack function
-    public boolean entityAttack (Entity attacker, Entity target)
+    public boolean entityAttack (Entity attacker, Entity target, GameMap gameMap)
     {
         int cost = 2;
-        if (!target.isAlive() || !attacker.isAlive() || attacker != getCurrentParticipant() || attacker == target)
+        int attackRange = Math.abs(gameMap.getRowAt(target.getCenterY()) - gameMap.getRowAt(attacker.getCenterY())) +
+            Math.abs(gameMap.getColumnAt(target.getCenterX()) - gameMap.getColumnAt(attacker.getCenterX()));
+        if (!target.isAlive() || !attacker.isAlive() || attacker != getCurrentParticipant() || attacker == target || attackRange != 1)
         {
             return false;
         }
