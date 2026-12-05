@@ -131,4 +131,5 @@ public class CombatManager {
         entity.placeAtCell(row, column, gameMap.getTileSize());
         return true;
     }
+
 }

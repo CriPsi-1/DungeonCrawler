@@ -15,6 +15,8 @@ public abstract class Entity{
     private int attackBonus;
     private int movementRange;
     private int remainingMovement;
+    private float visualX;
+    private float visualY;
 
     protected Entity(float x, float y, float size, int maxHp, int maxActionPoints, int attackBonus, int defense,
                      int movementRange)
@@ -30,6 +32,8 @@ public abstract class Entity{
         this.defense = defense;
         this.movementRange = movementRange;
         this.remainingMovement = movementRange;
+        this.visualX = x;
+        this.visualY = y;
 
     }
 
@@ -56,6 +60,9 @@ public abstract class Entity{
     public float getCenterY() {
         return y+size/2;
     }
+
+    public float getVisualX() { return visualX;}
+    public float getVisualY() { return visualY;}
 
     public int getMaxHp()
     {
@@ -159,5 +166,23 @@ public abstract class Entity{
     {
         this.x = column*tileSize + (tileSize - size)/2;
         this.y = row*tileSize + (tileSize - size)/2;
+    }
+
+    public void updateVisualPosition (float delta)
+    {
+        float speed = 240f;
+        float dx = x - visualX;
+        float dy = y - visualY;
+        float distance = (float)Math.sqrt(dy*dy+dx*dx);
+        float stepLength = speed * delta;
+        if (distance <= stepLength)
+        {
+            visualX = x;
+            visualY = y;
+        }
+        else {
+            visualX += (dx/distance) * stepLength;
+            visualY += (dy/distance) * stepLength;
+        }
     }
 }

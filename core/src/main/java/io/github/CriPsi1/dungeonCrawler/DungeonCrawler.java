@@ -84,16 +84,10 @@ public class DungeonCrawler extends ApplicationAdapter {
                 System.out.println("Enemy turn");
             }
 
-            // start player turn
+            // start enemy turn
             if (combatManager.getCurrentParticipant() == enemy && !combatManager.isCombatOver())
             {
-                basicEnemyAI.tryMoveTowards(enemy, player, gameMap, combatManager);
-                combatManager.entityAttack(enemy, player, gameMap);
-                if (!combatManager.isCombatOver())
-                {
-                    combatManager.nextTurn();
-                    System.out.println("Player turn");
-                }
+                basicEnemyAI.takeTurn(enemy,player, combatManager, gameMap, delta);
             }
 
             // check if player is alive and swap gamestate to exploration mode
@@ -128,17 +122,18 @@ public class DungeonCrawler extends ApplicationAdapter {
                 shapeRenderer.rect(x,y,gameMap.getTileSize(), gameMap.getTileSize());
             }
         }
-
+        player.updateVisualPosition(delta);
+        enemy.updateVisualPosition(delta);
         // player render
         if (player.isAlive()){
         shapeRenderer.setColor(1f, 0f, 0f, 1f);
-        shapeRenderer.rect(player.getX(), player.getY(), player.getSize(), player.getSize());}
+        shapeRenderer.rect(player.getVisualX(), player.getVisualY(), player.getSize(), player.getSize());}
 
 
         // enemy render
         if (enemy.isAlive()){
         shapeRenderer.setColor(0f,0f,1f,1f);
-        shapeRenderer.rect(enemy.getX(), enemy.getY(), enemy.getSize(), enemy.getSize());}
+        shapeRenderer.rect(enemy.getVisualX(), enemy.getVisualY(), enemy.getSize(), enemy.getSize());}
         shapeRenderer.end();
 
         if (gameState == GameState.COMBAT)

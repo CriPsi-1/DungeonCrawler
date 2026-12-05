@@ -3,8 +3,10 @@ import io.github.CriPsi1.dungeonCrawler.combatmanager.CombatManager;
 import io.github.CriPsi1.dungeonCrawler.entity.Entity;
 import io.github.CriPsi1.dungeonCrawler.world.GameMap;
 
-public class BasicEnemyAI {
+import javax.xml.stream.events.EntityReference;
 
+public class BasicEnemyAI {
+    float actionTime;
     // entity move to player
     public boolean tryMoveTowards(Entity mover, Entity target, GameMap gameMap, CombatManager combatManager)
     {
@@ -30,7 +32,6 @@ public class BasicEnemyAI {
                 return true;
         }
 
-
         if (targetColumn > moverColumn)
         {
             if (combatManager.tryMove(mover, moverRow, moverColumn + 1, gameMap))
@@ -42,5 +43,29 @@ public class BasicEnemyAI {
                 return true;
         }
         return false;
+    }
+
+    public void takeTurn(Entity entity, Entity target, CombatManager combatManager,GameMap gameMap, float delta)
+    {
+        if (combatManager.getCurrentParticipant() != entity || !entity.isAlive() || combatManager.isCombatOver())
+        {
+            return;
+        }
+        actionTime += delta;
+        if (actionTime < 0.4f)
+            return;
+        actionTime = 0;
+        if (entity.getRemainingMovement() > 0 && !combatManager.isCombatOver())
+        {
+            if (tryMoveTowards(entity, target, gameMap, combatManager))
+                return;
+        }
+        combatManager.entityAttack(entity, target, gameMap);
+
+        if (!combatManager.isCombatOver())
+        {
+            combatManager.nextTurn();
+            System.out.println("Player turn");
+        }
     }
 }
