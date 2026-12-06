@@ -9,10 +9,10 @@ import com.badlogic.gdx.Input;
 
 public class Player extends Entity {
 private float speed;
-    public Player (float x,float y, float size, float speed, int maxHp, int maxActionPoints, int attackBonus,
+    public Player (String name, float x,float y, float size, float speed, int maxHp, int maxActionPoints, int attackBonus,
                    int defense, int movementRange)
     {
-        super(x,y,size,maxHp, maxActionPoints,attackBonus, defense, movementRange);
+        super(name, x,y,size,maxHp, maxActionPoints,attackBonus, defense, movementRange);
         this.speed = speed;
     }
 
@@ -65,6 +65,8 @@ private float speed;
 
     public void handleCombatInput(CombatManager combatManager, GameMap gameMap)
     {
+        if (isMoving())
+            return;
         if (Gdx.input.isKeyJustPressed(Input.Keys.D)) {
             int row = gameMap.getRowAt(this.getCenterY());
             int column = gameMap.getColumnAt(this.getCenterX());

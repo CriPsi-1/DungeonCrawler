@@ -1,5 +1,7 @@
 package io.github.CriPsi1.dungeonCrawler.combatmanager;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import io.github.CriPsi1.dungeonCrawler.enemy.Enemy;
 import io.github.CriPsi1.dungeonCrawler.entity.Entity;
 import io.github.CriPsi1.dungeonCrawler.player.Player;
@@ -28,14 +30,20 @@ public class CombatManager {
     // next turn of fight
     public void nextTurn()
     {
-        currentTurnIndex +=1;
-        if (currentTurnIndex == participants.size())
-        {
-            currentTurnIndex = 0;
+        if (isCombatOver())
+            return;
+        do {
+            currentTurnIndex+=1;
+            if (currentTurnIndex == participants.size()) // restore to first entity if last finished his turn
+            {
+                currentTurnIndex = 0;
+            }
         }
-        getCurrentParticipant().recoverPoints();
-        getCurrentParticipant().restoreMovement();
-        System.out.println("Current points: " + getCurrentParticipant().getCurrentPoints());
+        while (!getCurrentParticipant().isAlive());
+
+        getCurrentParticipant().recoverPoints(); //recover action points for current turn
+        getCurrentParticipant().restoreMovement(); //recover all movement point for current turn
+        System.out.println("Current points: " + getCurrentParticipant().getCurrentPoints()); // get information in terminal
         System.out.println("Current movement: " + getCurrentParticipant().getRemainingMovement());
         System.out.println();
     }
@@ -43,26 +51,28 @@ public class CombatManager {
     // attack function
     public boolean entityAttack (Entity attacker, Entity target, GameMap gameMap)
     {
-        int cost = 2;
+        if (attacker.isMoving()) // check if entity moving
+            return false;
+        int cost = 2; // cost of basic attack
         int attackRange = Math.abs(gameMap.getRowAt(target.getCenterY()) - gameMap.getRowAt(attacker.getCenterY())) +
             Math.abs(gameMap.getColumnAt(target.getCenterX()) - gameMap.getColumnAt(attacker.getCenterX()));
         if (!target.isAlive() || !attacker.isAlive() || attacker != getCurrentParticipant() || attacker == target || attackRange != 1)
         {
-            return false;
+            return false; //check if is possibility to attack entity
         }
         if (!attacker.tryToSpendActionPoints(cost))
         {
             System.out.println("Not enough points");
             return false;
         }
-        int attack = Dice.roll(20)+attacker.getAttackBonus();
+        int attack = Dice.roll(20)+attacker.getAttackBonus(); // random attack
         if (attack < target.getDefense())
         {
             System.out.println("Enemy dodge attack");
             System.out.println();
             return true;
         }
-        int dmg = Dice.roll(6);
+        int dmg = Dice.roll(6); // random dmg
         target.takeDmg(dmg);
         System.out.println("Target take " + dmg + " damage");
         System.out.println();
@@ -132,4 +142,21 @@ public class CombatManager {
         return true;
     }
 
+    public Enemy getNextTarget(Enemy selectedTarget)
+    {
+        List<Enemy> target = new ArrayList<>();
+
+        for (Entity targets : participants)
+        {
+            if (targets instanceof Enemy && targets.isAlive())
+            {
+                target.add((Enemy) targets);
+            }
+        }
+        if (target.isEmpty())
+            return null;
+        int currentTarget = target.indexOf(selectedTarget);
+        int nextIndex = (currentTarget + 1) % target.size();
+        return target.get(nextIndex);
+    }
 }

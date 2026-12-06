@@ -51,6 +51,8 @@ public class BasicEnemyAI {
         {
             return;
         }
+        if (entity.isMoving())
+            return;
         actionTime += delta;
         if (actionTime < 0.4f)
             return;
@@ -65,7 +67,7 @@ public class BasicEnemyAI {
         if (!combatManager.isCombatOver())
         {
             combatManager.nextTurn();
-            System.out.println("Player turn");
+            System.out.println(combatManager.getCurrentParticipant().getName() + " turn.");
         }
     }
 }

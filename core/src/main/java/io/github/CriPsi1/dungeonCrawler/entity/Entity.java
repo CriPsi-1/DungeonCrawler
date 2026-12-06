@@ -4,6 +4,7 @@ import sun.swing.StringUIClientPropertyKey;
 import static java.lang.Math.sqrt;
 
 public abstract class Entity{
+    protected String name;
     protected float x;
     protected float y;
     protected float size;
@@ -18,9 +19,10 @@ public abstract class Entity{
     private float visualX;
     private float visualY;
 
-    protected Entity(float x, float y, float size, int maxHp, int maxActionPoints, int attackBonus, int defense,
+    protected Entity(String name, float x, float y, float size, int maxHp, int maxActionPoints, int attackBonus, int defense,
                      int movementRange)
     {
+        this.name = name;
         this.x = x;
         this.y = y;
         this.size = size;
@@ -38,6 +40,8 @@ public abstract class Entity{
     }
 
     // list of getter function
+    public String getName() { return name;}
+
     public float getX()
     {
         return x;
@@ -184,5 +188,10 @@ public abstract class Entity{
             visualX += (dx/distance) * stepLength;
             visualY += (dy/distance) * stepLength;
         }
+    }
+
+    public boolean isMoving()
+    {
+        return Math.abs(visualX - x) > 0.01f || Math.abs(visualY - y) > 0.01f;
     }
 }

@@ -4,9 +4,9 @@ import io.github.CriPsi1.dungeonCrawler.entity.Entity;
 
 
 public class Enemy extends Entity {
-    public Enemy (float x, float y, float size, int maxHp, int maxActionPoints, int attackBonus,
+    public Enemy (String name, float x, float y, float size, int maxHp, int maxActionPoints, int attackBonus,
                   int defense, int movementRange)
     {
-        super (x,y,size, maxHp, maxActionPoints, attackBonus, defense, movementRange);
+        super (name,x,y,size, maxHp, maxActionPoints, attackBonus, defense, movementRange);
     }
 }
